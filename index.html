@@ -99,6 +99,14 @@ notes:document.getElementById('notes').value
 save();e.target.reset();show('collection');
 });
 render();
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </script>
+const SUPABASE_URL = "sb_publishable_5_kf0ngpkIz0rO0mVQlr_w_2TqNDmsT";
+const SUPABASE_KEY = "sb_publishable_5_kf0ngpkIz0rO0mVQlr_w_2TqNDmsT";
+
+const gemvaultDB = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 </body>
 </html>
