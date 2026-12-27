@@ -43,6 +43,33 @@ footer{text-align:center;padding:30px;color:#82928a;font:12px Arial}
 <h1>Discover. Collect. <span class="gold">Connect.</span></h1>
 <p>Your space for gemstones and the people who love them.</p>
 </section>
+
+<section id="account" style="max-width:500px;margin:20px auto;padding:20px;background:#192725;border:1px solid #52645b">
+  <h2>GemVault Account</h2>
+  <p id="auth-status" class="muted">Sign in or create your free account.</p>
+
+  <form id="signup-form">
+    <h3>Create account</h3>
+    <label>Email</label>
+    <input id="signup-email" type="email" required placeholder="Your email">
+    <label>Password</label>
+    <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters">
+    <button class="action" type="submit">Create account</button>
+  </form>
+
+  <hr>
+  <form id="login-form">
+    <h3>Already registered?</h3>
+    <label>Email</label>
+    <input id="login-email" type="email" required placeholder="Your email">
+    <label>Password</label>
+    <input id="login-password" type="password" required placeholder="Your password">
+    <button class="action" type="submit">Sign in</button>
+  </form>
+
+  <button id="logout-button" class="action" type="button" style="display:none">Sign out</button>
+</section>
+
 <div class="tabs">
 <button id="tab-collection" class="active" onclick="show('collection')">My collection</button>
 <button id="tab-market" onclick="show('market')">Marketplace</button>
@@ -99,6 +126,57 @@ notes:document.getElementById('notes').value
 save();e.target.reset();show('collection');
 });
 render();
+
+const authStatus = document.getElementById("auth-status");
+const logoutButton = document.getElementById("logout-button");
+
+async function updateAuthUI() {
+  const { data: { user } } = await gemvaultDB.auth.getUser();
+
+  if (user) {
+    authStatus.textContent = "Signed in as " + user.email;
+    logoutButton.style.display = "block";
+  } else {
+    authStatus.textContent = "Sign in or create your free account.";
+    logoutButton.style.display = "none";
+  }
+}
+
+document.getElementById("signup-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("signup-email").value;
+  const password = document.getElementById("signup-password").value;
+
+  const { error } = await gemvaultDB.auth.signUp({ email, password });
+
+  authStatus.textContent = error
+    ? error.message
+    : "Account created! Check your email to confirm your registration.";
+});
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+
+  const { error } = await gemvaultDB.auth.signInWithPassword({ email, password });
+
+  authStatus.textContent = error
+    ? error.message
+    : "Welcome to GemVault!";
+
+  if (!error) updateAuthUI();
+});
+
+logoutButton.addEventListener("click", async () => {
+  await gemvaultDB.auth.signOut();
+  updateAuthUI();
+});
+
+updateAuthUI();
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </script>
 const SUPABASE_URL = "sb_publishable_5_kf0ngpkIz0rO0mVQlr_w_2TqNDmsT";
