@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GemVault — The World of Gemstones</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b1b;color:#f5f1e8;font-family:Georgia,serif}
+header{padding:24px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20}
+.logo{font-size:27px;letter-spacing:2px;color:#d9bd83}
+nav button,.action{background:transparent;color:#e8d9b8;border:1px solid #a68c5c;padding:10px 15px;cursor:pointer;margin-left:6px}
+main{max-width:1100px;margin:auto;padding:45px 22px}
+.hero{text-align:center;padding:55px 10px}
+h1{font-size:clamp(38px,7vw,68px);font-weight:normal;margin:0 0 15px}
+.hero p{color:#b9c3bc;font-family:Arial,sans-serif}
+.gold{color:#d9bd83}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:35px 0 20px}
+.tabs button{background:#1b2b29;border:1px solid #40504a;color:#eee;padding:12px 18px;cursor:pointer}
+.tabs button.active{border-color:#d9bd83;color:#d9bd83}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#192725;border:1px solid #34443e;padding:18px}
+.stone{height:125px;display:grid;place-items:center;background:linear-gradient(135deg,#243d39,#152321);font-size:54px}
+.card h3{margin-bottom:5px}.muted{color:#aab8ae;font:13px Arial,sans-serif}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#172522;color:white;border:1px solid #52645b}
+label{font:13px Arial,sans-serif;color:#c5cfc7}
+.action{margin:8px 0;background:#d9bd83;color:#17221e;border:0}
+form{max-width:500px;background:#192725;padding:20px}
+.empty{padding:35px;text-align:center;color:#aab8ae;border:1px dashed #52645b}
+footer{text-align:center;padding:30px;color:#82928a;font:12px Arial}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">◇ GEMVAULT</div>
+<nav><button onclick="show('collection')">My collection</button><button onclick="show('market')">Marketplace</button></nav>
+</header>
+<main>
+<section class="hero">
+<div class="gold">A WORLD OF PRECIOUS STONES</div>
+<h1>Discover. Collect. <span class="gold">Connect.</span></h1>
+<p>Your space for gemstones and the people who love them.</p>
+</section>
+<div class="tabs">
+<button id="tab-collection" class="active" onclick="show('collection')">My collection</button>
+<button id="tab-market" onclick="show('market')">Marketplace</button>
+<button id="tab-add" onclick="show('add')">+ Add a gemstone</button>
+</div>
+<section id="collection" class="panel active">
+<h2>My gemstone collection</h2>
+<p class="muted">Keep your personal gemstone inventory in one place.</p>
+<div id="my-stones" class="grid"></div>
+</section>
+<section id="market" class="panel">
+<h2>Gemstone marketplace</h2>
+<p class="muted">A place for collectors, enthusiasts and gemstone businesses.</p>
+<div class="empty">The public marketplace is coming soon. Online listings will be connected in the next development stage.</div>
+</section>
+<section id="add" class="panel">
+<h2>Add a gemstone</h2>
+<form id="stone-form">
+<label>Gemstone name</label><input id="name" required placeholder="e.g. Cobalt spinel">
+<label>Variety / colour</label><input id="variety" placeholder="e.g. Blue, vivid">
+<label>Carat weight</label><input id="weight" type="number" step="0.001" placeholder="e.g. 1.25">
+<label>Origin (if known)</label><input id="origin" placeholder="e.g. Sri Lanka">
+<label>Notes</label><textarea id="notes" placeholder="Cut, clarity, treatments, details..."></textarea>
+<button class="action" type="submit">Save gemstone</button>
+</form>
+</section>
+</main>
+<footer>GEMVAULT · A global home for gemstone enthusiasts</footer>
+<script>
+let stones=JSON.parse(localStorage.getItem('gemvault-stones')||'[]');
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById('tab-'+id).classList.add('active');
+}
+function render(){
+let area=document.getElementById('my-stones');
+if(!stones.length){area.innerHTML='<div class="empty">Your collection is waiting for its first gemstone. ✨</div>';return}
+area.innerHTML=stones.map((s,i)=>`<article class="card"><div class="stone">💎</div><h3>${safe(s.name)}</h3><div class="muted">${safe(s.variety)} · ${safe(s.weight)} ct</div><p class="muted">${safe(s.origin)}</p><p>${safe(s.notes)}</p><button class="action" onclick="removeStone(${i})">Remove</button></article>`).join('');
+}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeStone(i){stones.splice(i,1);save()}
+function save(){localStorage.setItem('gemvault-stones',JSON.stringify(stones));render()}
+document.getElementById('stone-form').addEventListener('submit',e=>{
+e.preventDefault();
+stones.push({
+name:document.getElementById('name').value,
+variety:document.getElementById('variety').value,
+weight:document.getElementById('weight').value,
+origin:document.getElementById('origin').value,
+notes:document.getElementById('notes').value
+});
+save();e.target.reset();show('collection');
+});
+render();
+</script>
+</body>
+</html>
